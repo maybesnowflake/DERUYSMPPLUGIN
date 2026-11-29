@@ -2,6 +2,8 @@
 
 Paper 1.21.11 / Java 21 / Maven 플러그인 (Fsixel 서버 DERUY SMP).
 
+현재 상태·구조·남은 일은 먼저 [docs/HANDOFF.md](docs/HANDOFF.md)를 읽는다.
+
 ## 일반
 - 변경은 브랜치 → PR. `main` 직접 푸시 금지 (GitHub Actions 가 main 푸시마다 JAR 빌드).
 - 코드 변경 후 `mvn -B clean package` 로 전체 테스트를 돌리고 결과(통과 수)를 PR에 적는다.
