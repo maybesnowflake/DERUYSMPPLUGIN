@@ -176,10 +176,11 @@ public final class AdminMenu implements Listener {
         if (!(e.getWhoClicked() instanceof Player p) || e.getClickedInventory() != e.getView().getTopInventory()) return;
         if (!p.hasPermission("deruy.admin")) { p.closeInventory(); return; }
         var action = s.actions.get(e.getRawSlot());
-        if (action == null) return;
+        ClickType click = e.getClick();
+        // 마우스 좌·우(쉬프트 포함)만. 숫자키·F·Q·더블클릭 등은 무시 (하트가 실수로 바뀌지 않게)
+        if (action == null || !(click == ClickType.LEFT || click == ClickType.RIGHT || click == ClickType.SHIFT_LEFT || click == ClickType.SHIFT_RIGHT)) return;
         // 인벤토리 이벤트 안에서 다른 창을 열거나 닫지 않도록 다음 틱에
-        ClickType type = e.getClick();
-        Bukkit.getScheduler().runTask(plugin, () -> { if (p.isOnline()) action.accept(p, type); });
+        Bukkit.getScheduler().runTask(plugin, () -> { if (p.isOnline()) action.accept(p, click); });
     }
 
     @EventHandler
