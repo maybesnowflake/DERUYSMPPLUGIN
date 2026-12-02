@@ -105,6 +105,8 @@ public class DeruyPlugin extends JavaPlugin {
     private com.deruy.plugin.timeline.Timeline timeline;
     /** 영상 편집용 타임라인 (테스트 등에서 null 일 수 있음 → Timeline.log 사용) */
     public com.deruy.plugin.timeline.Timeline getTimeline() { return timeline; }
+    private com.deruy.plugin.misc.AdminMenu adminMenu;
+    public com.deruy.plugin.misc.AdminMenu getAdminMenu() { return adminMenu; }
     private com.deruy.plugin.replay.ReplayService replayService;
     private final com.deruy.plugin.misc.ChunkHolds chunkHolds = new com.deruy.plugin.misc.ChunkHolds(this);
     /** 청크 티켓 공용 관리 (운송 열차·녹화 카메라가 같은 청크를 잡아도 서로 안 풀리게) */
@@ -166,6 +168,8 @@ public class DeruyPlugin extends JavaPlugin {
 
         // ---------------- 리스너 등록 ----------------
         var pm = getServer().getPluginManager();
+        adminMenu = new com.deruy.plugin.misc.AdminMenu(this);
+        pm.registerEvents(adminMenu, this);                              // /deruy menu
         pm.registerEvents(new DeathListener(this), this);
         pm.registerEvents(new TridentListener(this), this);            // #4
         pm.registerEvents(new RestrictionListener(this), this);        // #5
