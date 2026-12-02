@@ -7,7 +7,7 @@ import org.bukkit.command.*;
 import java.time.LocalDate;
 import java.util.*;
 
-/** /deruy status — 모든 시스템 상태 한눈에 / /deruy timeline [날짜] — 영상용 기록 파일 */
+/** /deruy status — 모든 시스템 상태 한눈에 / menu — 관리 메뉴 / stats — 시즌 기록 / timeline [날짜] — 영상용 기록 파일 */
 public final class DeruyCommand implements TabExecutor {
     private final DeruyPlugin plugin;
     public DeruyCommand(DeruyPlugin plugin) { this.plugin = plugin; }
@@ -21,7 +21,12 @@ public final class DeruyCommand implements TabExecutor {
             case "status" -> status(s).forEach(s::sendMessage);
             case "timeline" -> timeline(s, a);
             case "replay" -> replay(s, a);
-            default -> s.sendMessage("§e/" + label + " status | timeline [YYYY-MM-DD] | replay [status|list|save <플레이어>|verify <파일>]");
+            case "stats" -> stats(s, a);
+            case "menu", "gui" -> {
+                if (s instanceof org.bukkit.entity.Player p && plugin.getAdminMenu() != null) plugin.getAdminMenu().open(p);
+                else s.sendMessage("§c게임 안에서만 열 수 있습니다.");
+            }
+            default -> s.sendMessage("§e/" + label + " status | menu | stats [시작 YYYY-MM-DD] [끝] | timeline [YYYY-MM-DD] | replay [status|list|save <플레이어>|verify <파일>]");
         }
         return true;
     }
@@ -64,6 +69,41 @@ public final class DeruyCommand implements TabExecutor {
         s.sendMessage("§6[타임라인] §f" + day + " §7기록 §f" + Math.max(0, n) + "건");
         s.sendMessage("§7파일: §f" + plugin.getDataFolder().toPath().relativize(tl.fileFor(day).toAbsolutePath()).toString().replace('\\', '/')
                 + " §7(plugins/" + plugin.getName() + "/ 안)");
+    }
+
+    /** 타임라인을 모아 시즌 기록 문서(.md)·표(.csv)를 stats 폴더에 쓰고 요약을 보여 준다 */
+    private void stats(CommandSender s, String[] a) {
+        var tl = plugin.getTimeline();
+        if (tl == null) { s.sendMessage("§c타임라인이 준비되지 않았습니다."); return; }
+        LocalDate from, to;
+        try {
+            from = a.length >= 2 ? LocalDate.parse(a[1]) : null;
+            to = a.length >= 3 ? LocalDate.parse(a[2]) : null;
+        } catch (Exception e) { s.sendMessage("§c날짜 형식: YYYY-MM-DD"); return; }
+        if (from != null && to != null && to.isBefore(from)) { s.sendMessage("§c끝 날짜가 시작보다 빠릅니다."); return; }
+        s.sendMessage("§7시즌 기록 집계 중…");
+        var dir = plugin.getDataFolder().toPath().resolve("timeline");
+        var outDir = plugin.getDataFolder().toPath().resolve("stats");
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            tl.flush();
+            List<String> msg = new ArrayList<>();
+            try {
+                var st = com.deruy.plugin.timeline.SeasonStats.load(dir, from, to);
+                msg.addAll(st.summary());
+                if (st.entries() > 0) {
+                    java.nio.file.Files.createDirectories(outDir);
+                    String name = "stats_" + (from == null ? st.from() : from) + "_" + (to == null ? st.to() : to);
+                    var md = outDir.resolve(name + ".md");
+                    java.nio.file.Files.writeString(md, st.markdown(), java.nio.charset.StandardCharsets.UTF_8);
+                    java.nio.file.Files.writeString(outDir.resolve(name + ".csv"), st.csv(), java.nio.charset.StandardCharsets.UTF_8);
+                    msg.add("§7파일: §fstats/" + name + ".md §7, §f.csv §7(plugins/" + plugin.getName() + "/ 안)");
+                }
+            } catch (Exception e) { msg.add("§c집계 실패: " + e.getMessage()); }
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                msg.forEach(s::sendMessage);
+                if (!(s instanceof org.bukkit.entity.Player)) msg.forEach(m -> plugin.getLogger().info("[시즌 기록] " + m.replaceAll("§.", "")));
+            });
+        });
     }
 
     private void replay(CommandSender s, String[] a) {
@@ -112,8 +152,9 @@ public final class DeruyCommand implements TabExecutor {
             return com.deruy.plugin.misc.Online.players().stream().map(org.bukkit.entity.Player::getName).toList();
         if (a.length == 3 && a[0].equalsIgnoreCase("replay") && a[1].equalsIgnoreCase("verify") && plugin.getReplayService() != null)
             return plugin.getReplayService().recent(20);
-        if (a.length == 1) return List.of("status", "timeline", "replay").stream().filter(x -> x.startsWith(a[0].toLowerCase(Locale.ROOT))).toList();
+        if (a.length == 1) return List.of("status", "menu", "stats", "timeline", "replay").stream().filter(x -> x.startsWith(a[0].toLowerCase(Locale.ROOT))).toList();
         if (a.length == 2 && a[0].equalsIgnoreCase("timeline")) return List.of(LocalDate.now().toString());
+        if ((a.length == 2 || a.length == 3) && a[0].equalsIgnoreCase("stats")) return List.of(LocalDate.now().toString());
         return List.of();
     }
 }

@@ -1,5 +1,5 @@
 name: DeruyPlugin
-version: 1.8.0
+version: 1.9.0
 main: com.deruy.plugin.DeruyPlugin
 api-version: '1.21'
 author: Fsixel
@@ -83,8 +83,8 @@ commands:
     usage: /horn <소리번호 1~8>
     permission: deruy.horn.use
   deruy:
-    description: DERUY 전체 상태 보기 / 영상용 타임라인 기록 확인 / 서버 녹화
-    usage: /<command> status | timeline [YYYY-MM-DD] | replay [status|list|save <플레이어>|verify <파일>]
+    description: DERUY 전체 상태 보기 / 관리 메뉴 / 시즌 기록 / 영상용 타임라인 기록 확인 / 서버 녹화
+    usage: /<command> status | menu | stats [시작 YYYY-MM-DD] [끝] | timeline [YYYY-MM-DD] | replay [status|list|save <플레이어>|verify <파일>]
     permission: deruy.admin
   camera:
     description: 서버 녹화용 고정 카메라(CCTV) — 이벤트 때 자동 녹화
