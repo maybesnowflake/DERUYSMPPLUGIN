@@ -1,10 +1,10 @@
-# DeruyPlugin 인수인계 (최종 갱신 2026-11-29, Claude)
+# DeruyPlugin 인수인계 (최종 갱신 2026-12-02, Claude)
 
 다른 Claude 세션과 Codex가 이어서 작업할 때 먼저 읽는 문서다. 작업 규칙은 [CLAUDE.md](../CLAUDE.md)(Claude), [AGENTS.md](../AGENTS.md)(Codex).
 
 ## 현재 상태
 
-- `main` = **v1.8.0** (PR #10, 커밋 8aedd92). 열린 PR 없음. 테스트 132개 통과.
+- `main` = **v1.9.0** (PR #12). 테스트 135개 통과.
 - 서버 녹화(Flashback 형식) 기능은 1.6.0 → 1.8.0에서 만들었다. 다른 기능(LifeSteal, KOTH, 현상금, 빙고, 역할/PvP, 운송 열차, 랜덤 이벤트 등)은 1.5.1까지 완료.
 
 | 버전 | PR | 내용 |
@@ -13,6 +13,7 @@
 | 1.7.0 | #8 | 전투 태그 트리거, `/camera` CCTV 카메라, 킬캠, 추적 카메라, 편집 묶음(EDL) |
 | 1.7.1 | #9 | 소리·파편·폭발을 근처 녹화 플레이어에게서 나눠 받기(카메라·본인 소리) |
 | 1.8.0 | #10 | 카메라 자리에 보이지 않는 관전자(CameraEar)를 둬 사람 없어도 소리 받기 |
+| 1.9.0 | #12 | `/deruy stats` 시즌 기록(`timeline/SeasonStats`, stats/*.md·csv), `/deruy menu` 관리 메뉴(`misc/AdminMenu`, 기존 명령을 performCommand 로 실행, 좌·우 클릭만) |
 
 ## 서버 녹화 구조 (`src/main/java/com/deruy/plugin/replay/`)
 
@@ -47,8 +48,8 @@
 
 **Fsixel이 할 일**
 - Flashback으로 녹화 파일 재생 확인(화면·소리).
-- 서버에 1.8.0 적용: `plugins/` 의 기존 JAR 교체 후 재시작(`/reload` 금지). config.yml 수정 불필요.
-- GitHub 릴리스 v1.6.0~v1.8.0: 클라우드 세션에서는 릴리스 생성이 막혀 있음(API 거부). 저장소가 공개라 비공개 릴리스는 불가 → **초안(Save draft)** 으로 올리기로 안내함. JAR·노트는 Fsixel에게 전달함.
+- 서버에 1.9.0 적용: `plugins/` 의 기존 JAR 교체 후 재시작(`/reload` 금지). config.yml 수정 불필요.
+- GitHub 릴리스 v1.6.0~v1.9.0: 클라우드 세션에서는 릴리스 생성이 막혀 있음(API 거부). 저장소가 공개라 비공개 릴리스는 불가 → **초안(Save draft)** 으로 올리기로 안내함. JAR·노트는 Fsixel에게 전달함.
 
 **고르면 만들 후보 (아직 만들지 않음, Fsixel 선택 대기)**
 1. 같은 싸움 묶어 내보내기: 참가자 전원 시점 + 근처 카메라를 한 폴더로, 시간 맞춤 정보 포함
