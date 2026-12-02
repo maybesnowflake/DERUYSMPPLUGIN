@@ -1,5 +1,7 @@
 # DeruyPlugin — Codex 규칙
 
+현재 상태·구조·남은 일은 먼저 [docs/HANDOFF.md](docs/HANDOFF.md)를 읽는다.
+
 ## Review guidelines
 - 리뷰 대상은 PR의 **현재 head 커밋**. 리뷰 첫 줄: `Reviewed-Commit: <SHA 앞 7자리>`.
 - 버그·악용(아이템 복사, 하트·상품권 악용, 권한 우회)·서버 성능(매 틱 작업, 엔티티·패킷)·재시작/리로드 후 상태 꼬임을 우선 본다.
